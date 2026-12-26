@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall Panels Online | Approval Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f0;color:#25271f;font-family:Arial,sans-serif}
+header{background:#191c18;color:white;padding:24px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:bold;letter-spacing:2px}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:#c3cbb2;margin-top:5px}
+header span{font-size:12px;color:#c3cbb2}
+nav{background:white;padding:14px 6%;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid #ddd}
+button{cursor:pointer;border:0;border-radius:6px;padding:11px 16px;font-weight:bold}
+nav button{background:#f0f0eb;color:#35382e}
+nav button.active,.primary{background:#333d2d;color:white}
+main{max-width:1150px;margin:auto;padding:30px 20px}
+h1{font-size:30px;margin:5px 0}
+.subtitle{color:#777;font-size:14px;line-height:1.6}
+.hero{background:#20251e;color:white;padding:32px;border-radius:12px;margin-bottom:24px}
+.hero h2{font-size:27px;margin:0 0 10px}
+.hero p{color:#c5c9bd;font-size:13px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat,.panel{background:white;border:1px solid #e6e6df;border-radius:10px;padding:20px}
+.stat strong{font-size:27px;display:block}
+.stat span{font-size:12px;color:#777}
+label{display:block;font-size:12px;font-weight:bold;margin:15px 0 7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;background:white;font:inherit;font-size:13px}
+textarea{resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.upload{border:2px dashed #c7cbbd;background:#f8f9f5;padding:30px;text-align:center;border-radius:8px;cursor:pointer}
+.upload strong{display:block;margin:10px}
+.upload img,.upload video{max-width:100%;max-height:300px;margin-top:15px;border-radius:8px}
+.hidden{display:none!important}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.secondary{background:#eceee7;color:#30372a}
+.danger{background:#f8e8e6;color:#a34840}
+.success{background:#e7f1e5;color:#477846}
+.status{padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold;display:inline-block}
+.pending{background:#fff1d6;color:#946c20}
+.approved{background:#e6f1e5;color:#427344}
+.rejected{background:#f8e6e4;color:#a34b43}
+.changes{background:#e9edf7;color:#566d9a}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #eee}
+th{color:#888;font-size:10px;text-transform:uppercase}
+.preview-image{max-width:100%;max-height:350px;object-fit:contain;display:block;margin:15px auto}
+.email-preview{white-space:pre-wrap;background:#f7f8f4;padding:16px;border-radius:8px;font-size:12px;line-height:1.7}
+footer{text-align:center;padding:25px;color:#999;font-size:11px}
+.notice{background:#f5f4eb;padding:12px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:15px}
+.empty{text-align:center;padding:30px;color:#888;font-size:13px}
+#toast{position:fixed;bottom:20px;right:20px;background:#252b21;color:white;padding:14px 20px;border-radius:8px;display:none;z-index:5}
+@media(max-width:700px){
+.stats{grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:1fr}
+header{padding:18px}
+header span{display:none}
+main{padding:20px 12px}
+.hero{padding:23px}
+h1{font-size:25px}
+table{min-width:600px}
+.table-wrap{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">WALL PANELS ONLINE<small>SOCIAL MEDIA STUDIO</small></div>
+<span>CONTENT & DIRECTOR APPROVAL SYSTEM</span>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('create',this)">Upload a Post</button>
+<button onclick="showPage('submissions',this)">Submissions</button>
+</nav>
+
+<main>
+
+<section id="dashboard">
+<div class="hero">
+<p>WALL PANELS ONLINE / CONTENT MANAGEMENT</p>
+<h2>Your Social Media Approval Studio</h2>
+<p>Upload your finished social media content, create professional approval submissions and manage director decisions before publishing.</p>
+<button class="primary" onclick="showPage('create')">+ Create New Submission</button>
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Total submissions</span></div>
+<div class="stat"><strong id="pending">0</strong><span>Awaiting approval</span></div>
+<div class="stat"><strong id="approved">0</strong><span>Approved posts</span></div>
+<div class="stat"><strong id="rejected">0</strong><span>Rejected posts</span></div>
+</div>
+
+<div class="panel">
+<h3>Recent submissions</h3>
+<div id="recent" class="empty">No posts uploaded yet.</div>
+</div>
+<div class="notice"><strong>Approval policy:</strong> All social media content must receive director approval before publication.</div>
+</section>
+
+<section id="create" class="hidden">
+<h1>Upload your social media post</h1>
+<p class="subtitle">Upload the finished post you have created yourself. Complete the details to generate an approval pack.</p>
+
+<form id="postForm" class="panel">
+<h3>01 — Upload your creative</h3>
+<label class="upload" for="media">
+<strong>Click here to upload your post</strong>
+<span>Images or videos · Maximum 5MB</span>
+<input id="media" type="file" accept="image/*,video/mp4,video/webm" hidden>
+<div id="filePreview"></div>
+</label>
+
+<h3 style="margin-top:30px">02 — Post information</h3>
+<label>Post title *</label>
+<input id="title" required placeholder="e.g. New luxury wall panel collection">
+
+<div class="grid">
+<div>
+<label>Social media platform</label>
+<select id="platform">
+<option>Instagram</option>
+<option>Facebook</option>
+<option>LinkedIn</option>
+<option>TikTok</option>
+<option>Pinterest</option>
+<option>Multiple platforms</option>
+</select>
+</div>
+<div>
+<label>Post type</label>
+<select id="type">
+<option>Image</option>
+<option>Carousel</option>
+<option>Reel / Video</option>
+<option>Story</option>
+</select>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Proposed posting date</label>
+<input id="date" type="date">
+</div>
+<div>
+<label>Director email address</label>
+<input id="email" type="email" placeholder="[Director's Email Address]">
+</div>
+</div>
+
+<label>Social media caption *</label>
+<textarea id="caption" rows="5" required placeholder="Paste your finished caption here..."></textarea>
+
+<label>Hashtags (optional)</label>
+<input id="hashtags" placeholder="#WallPanels #InteriorDesign #HomeDecor">
+
+<label>Additional notes for director</label>
+<textarea id="notes" rows="3" placeholder="Any information the director needs to know..."></textarea>
+
+<div class="actions">
+<button class="primary" type="submit">Generate Approval Pack</button>
+<button class="secondary" type="reset">Clear Form</button>
+</div>
+</form>
+</section>
+
+<section id="submissions" class="hidden">
+<h1>Social Media Submissions</h1>
+<p class="subtitle">Manage all your posts and director approval decisions.</p>
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Post</th><th>Platform</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="allPosts"></tbody>
+</table>
+</div>
+<div id="noPosts" class="empty">Your submissions will appear here.</div>
+</div>
+</section>
+
+<section id="detail" class="hidden">
+<button class="secondary" onclick="showPage('submissions')">← Back to submissions</button>
+<h1 id="detailTitle" style="margin-top:20px">Approval Pack</h1>
+<p class="subtitle">Review the post and prepare your director approval email.</p>
+
+<div class="panel">
+<h3>Submitted creative</h3>
+<div id="detailMedia"></div>
+<hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+<h3>Post information</h3>
+<div id="detailInfo"></div>
+</div>
+
+<div class="panel">
+<h3>Director approval</h3>
+<p id="detailStatus"></p>
+<label>Director feedback / comments</label>
+<textarea id="feedback" rows="3" placeholder="Enter feedback received from the director..."></textarea>
+<div class="actions">
+<button class="success" onclick="decision('Approved')">✓ Approve</button>
+<button class="secondary" onclick="decision('Amendments requested')">Request changes</button>
+<button class="danger" onclick="decision('Rejected')">Reject</button>
+</div>
+<div class="actions">
+<button class="primary" onclick="prepareEmail()">Prepare director email</button>
+<button class="secondary" onclick="downloadPack()">Download approval summary</button>
+</div>
+<div id="emailPreview" class="email-preview hidden"></div>
+<div class="notice">The director's decision must be confirmed before publishing. This dashboard records decisions entered by you; it does not independently verify email replies.</div>
+</div>
+</section>
+</main>
+
+<footer>WALL PANELS ONLINE · SOCIAL MEDIA CONTENT APPROVAL STUDIO</footer>
+<div id="toast"></div>
+
+<script>
+const KEY="wallPanelsOnlineApprovalV1";
+let posts=JSON.parse(localStorage.getItem(KEY)||"[]");
+let currentId=null;
+let uploadedFile=null;
+let uploadedData=null;
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(posts));
+render();
+}
+
+function notify(message){
+const t=document.getElementById("toast");
+t.textContent=message;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",2500);
+}
+
+function showPage(page,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+}
+
+document.getElementById("media").addEventListener("change",function(e){
+const f=e.target.files[0];
+if(!f)return;
+if(f.size>5*1024*1024){
+notify("File too large. Choose a file under 5MB.");
+this.value="";
+return;
+}
+uploadedFile=f;
+const reader=new FileReader();
+reader.onload=()=>{
+uploadedData=reader.result;
+const preview=document.getElementById("filePreview");
+preview.innerHTML="";
+const el=document.createElement(f.type.startsWith("video/")?"video":"img");
+el.src=uploadedData;
+el.controls=f.type.startsWith("video/");
+el.style.maxWidth="100%";
+el.style.maxHeight="250px";
+el.style.marginTop="15px";
+preview.appendChild(el);
+};
+reader.readAsDataURL(f);
+});
+
+document.getElementById("postForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(!uploadedData){
+notify("Please upload your finished post first.");
+return;
+}
+const post={
+id:Date.now().toString(),
+title:document.getElementById("title").value,
+platform:document.getElementById("platform").value,
+type:document.getElementById("type").value,
+date:document.getElementById("date").value,
+email:document.getElementById("email").value,
+caption:document.getElementById("caption").value,
+hashtags:document.getElementById("hashtags").value,
+notes:document.getElementById("notes").value,
+fileName:uploadedFile.name,
+fileType:uploadedFile.type,
+media:uploadedData,
+status:"Pending",
+feedback:"",
+created:new Date().toISOString()
+};
+posts.unshift(post);
+save();
+this.reset();
+uploadedData=null;
+uploadedFile=null;
+document.getElementById("filePreview").innerHTML="";
+openDetail(post.id);
+notify("Approval pack created successfully.");
+});
+
+function statusClass(s){
+if(s==="Approved")return "approved";
+if(s==="Rejected")return "rejected";
+if(s==="Amendments requested")return "changes";
+return "pending";
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function render(){
+document.getElementById("total").textContent=posts.length;
+document.getElementById("pending").textContent=posts.filter(p=>p.status==="Pending"||p.status==="Amendments requested").length;
+document.getElementById("approved").textContent=posts.filter(p=>p.status==="Approved").length;
+document.getElementById("rejected").textContent=posts.filter(p=>p.status==="Rejected").length;
+
+document.getElementById("allPosts").innerHTML=posts.map(p=>`
+<tr>
+<td>${escapeHTML(p.title)}</td>
+<td>${escapeHTML(p.platform)}</td>
+<td>${p.date||"Not set"}</td>
+<td><span class="status ${statusClass(p.status)}">${escapeHTML(p.status)}</span></td>
+<td><button class="secondary" onclick="openDetail('${p.id}')">View</button></td>
+</tr>`).join("");
+
+document.getElementById("noPosts").style.display=posts.length?"none":"block";
+
+document.getElementById("recent").innerHTML=posts.slice(0,5).map(p=>
+`<p><strong>${escapeHTML(p.title)}</strong> — ${escapeHTML(p.platform)} <span class="status ${statusClass(p.status)}">${escapeHTML(p.status)}</span></p>`
+).join("")||"No posts uploaded yet.";
+}
+
+function openDetail(id){
+currentId=id;
+const p=posts.find(x=>x.id===id);
+if(!p)return;
+showPage("detail");
+document.getElementById("detailTitle").textContent=p.title;
+
+document.getElementById("detailMedia").innerHTML=p.fileType.startsWith("video/")?
+`<video controls class="preview-image" src="${p.media}"></video>`:
+`<img class="preview-image" src="${p.media}" alt="Post preview">`;
+
+document.getElementById("detailInfo").innerHTML=`
+<p><strong>Platform:</strong> ${escapeHTML(p.platform)}</p>
+<p><strong>Format:</strong> ${escapeHTML(p.type)}</p>
+<p><strong>Proposed date:</strong> ${escapeHTML(p.date||"Not set")}</p>
+<p><strong>Caption:</strong></p>
+<div class="email-preview">${escapeHTML(p.caption)}</div>
+<p><strong>Hashtags:</strong> ${escapeHTML(p.hashtags)}</p>
+<p><strong>Notes:</strong> ${escapeHTML(p.notes||"None")}</p>
+<p><strong>File:</strong> ${escapeHTML(p.fileName)}</p>`;
+
+document.getElementById("detailStatus").innerHTML=
+`Current status: <span class="status ${statusClass(p.status)}">${escapeHTML(p.status)}</span>`;
+document.getElementById("feedback").value=p.feedback||"";
+document.getElementById("emailPreview").classList.add("hidden");
+}
+
+function decision(status){
+const p=posts.find(x=>x.id===currentId);
+if(!p)return;
+p.status=status;
+p.feedback=document.getElementById("feedback").value;
+p.decisionDate=new Date().toISOString();
+save();
+openDetail(currentId);
+notify("Decision recorded: "+status);
+}
+
+function prepareEmail(){
+const p=posts.find(x=>x.id===currentId);
+if(!p)return;
+
+const body=`Hello,
+
+Please review the proposed social media post for Wall Panels Online.
+
+POST: ${p.title}
+PLATFORM: ${p.platform}
+FORMAT: ${p.type}
+PROPOSED DATE: ${p.date||"Not set"}
+
+CAPTION:
+${p.caption}
+
+HASHTAGS:
+${p.hashtags||"None"}
+
+ADDITIONAL NOTES:
+${p.notes||"None"}
+
+Please reply with:
+APPROVED
+AMENDMENTS REQUIRED
+REJECTED
+
+No content will be published without approval.
+
+Thank you,
+Wall Panels Online`;
+
+const subject="Social Media Approval Required - "+p.title;
+const preview=document.getElementById("emailPreview");
+preview.textContent=body;
+preview.classList.remove("hidden");
+
+const link="mailto:"+encodeURIComponent(p.email.trim())+
+"?subject="+encodeURIComponent(subject)+
+"&body="+encodeURIComponent(body);
+
+const send=document.createElement("a");
+send.href=link;
+send.textContent="Open email draft";
+send.style.display="inline-block";
+send.style.marginTop="12px";
+send.style.color="#536644";
+send.style.fontWeight="bold";
+preview.appendChild(document.createElement("br"));
+preview.appendChild(send);
+}
+
+function downloadPack(){
+const p=posts.find(x=>x.id===currentId);
+if(!p)return;
+const text=`WALL PANELS ONLINE
+SOCIAL MEDIA APPROVAL SUBMISSION
+
+Post: ${p.title}
+Platform: ${p.platform}
+Format: ${p.type}
+Date: ${p.date||"Not set"}
+Status: ${p.status}
+
+CAPTION:
+${p.caption}
+
+HASHTAGS:
+${p.hashtags}
+
+NOTES:
+${p.notes}
+
+DIRECTOR FEEDBACK:
+${p.feedback}
+
+Uploaded file: ${p.fileName}
+Created: ${p.created}`;
+
+const blob=new Blob([text],{type:"text/plain"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="WPO-Approval-"+p.id+".txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
